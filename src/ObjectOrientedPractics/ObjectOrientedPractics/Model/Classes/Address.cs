@@ -1,4 +1,4 @@
-﻿public class Address
+﻿public class Address : ICloneable, IEquatable<Address>
 {
     private int _index;
     private string _country;
@@ -106,6 +106,18 @@
         return $"{Index}, {Country}, {City}, {Street}, {Building}, {Apartment}";
     }
 
+    /// <inheritdoc />
+    public bool Equals(Address? other)
+    {
+        return (other is not null && other.Country == Country && other.City == City);
+    }
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as Address);
+    }
+
     /// <summary>
     /// Создаёт экземпляр класса <see cref="Address"/>.
     /// </summary>
@@ -123,6 +135,12 @@
         Street = street;
         Building = building;
         Apartment = apartment;
+    }
+
+    /// <inheritdoc />
+    public object Clone()
+    {
+        return new Address(this.Index, this.Country, this.City, this.Street, this.Building, this.Apartment);
     }
 
     public Address()

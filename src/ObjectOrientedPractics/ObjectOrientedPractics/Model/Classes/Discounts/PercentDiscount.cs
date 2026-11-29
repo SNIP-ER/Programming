@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-public class PercentDiscount : IDiscount
+public class PercentDiscount : IDiscount, IComparable<PercentDiscount>
 {
     /// <summary>
     /// Наименьший размер скидки.
@@ -116,5 +116,16 @@ public class PercentDiscount : IDiscount
         }
 
         return costItems;
+    }
+
+    /// <inheritdoc />
+    public int CompareTo(PercentDiscount? other)
+    {
+        if (other is null)
+        {
+            return 1;
+        }
+
+        return CurrentDiscount.CompareTo(other.CurrentDiscount);
     }
 }

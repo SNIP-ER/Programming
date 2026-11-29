@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-public class Order
+public class Order : IEquatable<Order>
 {
     private protected static int _count;
 
@@ -70,6 +70,18 @@ public class Order
         {
             return Amount - DiscountAmount;
         }
+    }
+
+    /// <inheritdoc />
+    public bool Equals(Order? other)
+    {
+        return (other is not null && other.Items == Items && other.Address == Address);
+    }
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as Order);
     }
 
     /// <summary>

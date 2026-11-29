@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-public class PointsDiscount : IDiscount
+public class PointsDiscount : IDiscount, IComparable<PointsDiscount>
 {
     /// <summary>
     /// Максимальный процент скидки.
@@ -104,5 +104,16 @@ public class PointsDiscount : IDiscount
         }
 
         return costItems;
+    }
+
+    /// <inheritdoc />
+    public int CompareTo(PointsDiscount? other)
+    {
+        if (other is null)
+        {
+            return 1;
+        }
+
+        return CountPoints.CompareTo(other.CountPoints);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-public class Cart
+public class Cart : ICloneable
 {
     /// <summary>
     /// Список товаров покупателя.
@@ -36,5 +36,11 @@ public class Cart
     public Cart(BindingList<Item> items)
     {
         Items = items;
+    }
+
+    /// <inheritdoc />
+    public object Clone()
+    {
+        return new Cart(Items);
     }
 }

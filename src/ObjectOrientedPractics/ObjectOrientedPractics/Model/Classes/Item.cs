@@ -1,8 +1,6 @@
-﻿using System.Collections.Specialized;
-using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
+﻿using System.Diagnostics.Metrics;
 
-public class Item
+public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
 {
     private static int _count;
     private readonly int _id;
@@ -68,6 +66,29 @@ public class Item
     /// </summary>
     public Category Category { get; set; }
 
+    /// <inheritdoc />
+    public int CompareTo(Item? other)
+    {
+        if (other is null)
+        {
+            return 1;
+        }
+
+        return Cost.CompareTo(other.Cost);
+    }
+
+    /// <inheritdoc />
+    public bool Equals(Item? other)
+    {
+        return (other is not null && other.Name == Name && other.Cost == Cost);
+    }
+
+    /// <inheritdoc />
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as Item);
+    }
+
     /// <summary>
     /// Создаёт экземпляр класса <see cref="Item"/>.
     /// </summary>
@@ -83,6 +104,12 @@ public class Item
         Info = info;
         Cost = cost;
         Category = category;
+    }
+
+    /// <inheritdoc />
+    public object Clone()
+    {
+        return new Item(Name, Info, Cost, Category);
     }
 
     public Item()
