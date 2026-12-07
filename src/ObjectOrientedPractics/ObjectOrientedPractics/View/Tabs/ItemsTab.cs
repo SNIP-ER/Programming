@@ -5,6 +5,7 @@ namespace ObjectOrientedPractics.View.Tabs
     public partial class ItemsTab : UserControl
     {
         private BindingList<Item> _items = new BindingList<Item>();
+        private BindingList<Item> _displayedItems = new BindingList<Item>();
         private Item _currentItem;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -14,7 +15,7 @@ namespace ObjectOrientedPractics.View.Tabs
             set
             {
                 _items = value ?? new BindingList<Item>();
-                listBoxItems.DataSource = _items;
+                UpdateItemsList();
             }
         }
 
@@ -24,25 +25,22 @@ namespace ObjectOrientedPractics.View.Tabs
             InitializeComponent();
 
             comboBoxSelectedItemCategory.Items.AddRange(Enum.GetNames(typeof(Category)));
-            listBoxItems.DataSource = _items;
+            comboBoxOrderBy.SelectedIndex = 0;
+            UpdateItemsList();
         }
-
 
         /// <summary>
         /// Добавление новой карточки товара.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void buttonItemsAdd_Click(object sender, EventArgs e)
         {
             _items.Add(new Item("Name", "Info", 0, Category.none));
+            UpdateItemsList();
         }
 
         /// <summary>
         /// Удаление выбраной карточки товара.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void buttonItemsRemove_Click(object sender, EventArgs e)
         {
             Item item = listBoxItems.SelectedItem as Item;
@@ -51,23 +49,22 @@ namespace ObjectOrientedPractics.View.Tabs
             {
                 _items.Remove(item);
             }
+
+            UpdateItemsList();
         }
 
         /// <summary>
         /// Добвление случайного товара.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void buttonItemsRandom_Click(object sender, EventArgs e)
         {
             _items.Add(ItemFactory.Randomize());
+            UpdateItemsList();
         }
 
         /// <summary>
         /// Заполнение полей выбранной карточки товара.
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void listBoxItems_SelectedIndexChanged(object sender, EventArgs e)
         {
             _currentItem = listBoxItems.SelectedItem as Item;
@@ -126,7 +123,7 @@ namespace ObjectOrientedPractics.View.Tabs
             else if (ValueValidator.AssertFloatOnSize(newCost, 100000, "bool"))
             {
                 _currentItem.Cost = newCost;
-                _items.ResetItem(listBoxItems.SelectedIndex);
+                UpdateItemsList();
                 textBoxSelectedItemCost.BackColor = Color.White;
             }
             else
@@ -150,7 +147,7 @@ namespace ObjectOrientedPractics.View.Tabs
             else if (ValueValidator.AssertStringOnLength(textBoxSelectedItemName.Text, 200, "bool"))
             {
                 _currentItem.Name = textBoxSelectedItemName.Text;
-                _items.ResetItem(listBoxItems.SelectedIndex);
+                UpdateItemsList();
                 textBoxSelectedItemName.BackColor = Color.White;
             }
             else
@@ -174,7 +171,7 @@ namespace ObjectOrientedPractics.View.Tabs
             else if (ValueValidator.AssertStringOnLength(textBoxSelectedItemDescription.Text, 1000, "bool"))
             {
                 _currentItem.Info = textBoxSelectedItemDescription.Text;
-                _items.ResetItem(listBoxItems.SelectedIndex);
+                UpdateItemsList();
                 textBoxSelectedItemDescription.BackColor = Color.White;
             }
             else
@@ -200,5 +197,76 @@ namespace ObjectOrientedPractics.View.Tabs
                 _currentItem.Category = (Category)comboBoxSelectedItemCategory.SelectedIndex;
             }
         }
+
+        /// <summary>
+        /// Обновление списка при изменении текста поиска.
+        /// </summary>
+        private void textBoxFind_TextChanged(object sender, EventArgs e)
+        {
+            UpdateItemsList();
+        }
+
+        /// <summary>
+        /// Выбор варианта сортировки.
+        /// </summary>
+        private void comboBoxOrderBy_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            UpdateItemsList();
+        }
+
+        /// <summary>
+        /// Обновление списка товаров в ListBox.
+        /// </summary>
+        private void UpdateItemsList()
+        {
+            Item currentItem = listBoxItems.SelectedItem as Item;
+
+            // StringComparison.OrdinalIgnoreCase - без учета регистра
+            _displayedItems = SortedApply(DataTools.Filter(_items, (item) => item.Name.Contains(textBoxFind.Text, StringComparison.OrdinalIgnoreCase)), comboBoxOrderBy.SelectedIndex);
+            listBoxItems.DataSource = _displayedItems;
+
+            _currentItem = currentItem;
+            if (currentItem != null)
+            {
+                listBoxItems.SelectedItem = _currentItem;
+            }
+        }
+
+        /// <summary>
+        /// Выбор нужного варианта сортировки.
+        /// </summary>
+        /// <param name="items">Список товаров.</param>
+        /// <param name="index">Номер выбранного метода сортировки.</param>
+        /// <returns>Отсортированный список товаров.</returns>
+        private BindingList<Item> SortedApply(BindingList<Item> items, int index)
+        {
+            BindingList<Item> list;
+
+            switch (index)
+            {
+                // по названию
+                case 0:
+                    list = DataTools.SortedList(items,
+                        (a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase) < 0);
+                    break;
+                // по цене (по возрастанию)
+                case 1:
+                    list = DataTools.SortedList(items,
+                        (a, b) => a.Cost < b.Cost);
+                    break;
+                // по цене (по убыванию)
+                case 2:
+                    list = DataTools.SortedList(items,
+                        (a, b) => a.Cost > b.Cost);
+                    break;
+                // на всякий случай, если способ не выбран
+                default:
+                    return items;
+            }
+
+            return list;
+        }
     }
 }
+
+
