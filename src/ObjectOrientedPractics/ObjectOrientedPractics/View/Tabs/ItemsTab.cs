@@ -4,6 +4,11 @@ namespace ObjectOrientedPractics.View.Tabs
 {
     public partial class ItemsTab : UserControl
     {
+        /// <summary>
+        /// Возникает при добавлении, удалении или редактировании товара.
+        /// </summary>
+        public event EventHandler<EventArgs> ItemsChanged;
+
         private BindingList<Item> _items = new BindingList<Item>();
         private BindingList<Item> _displayedItems = new BindingList<Item>();
         private Item _currentItem;
@@ -35,11 +40,12 @@ namespace ObjectOrientedPractics.View.Tabs
         private void buttonItemsAdd_Click(object sender, EventArgs e)
         {
             _items.Add(new Item("Name", "Info", 0, Category.none));
+            ItemsChanged?.Invoke(this, EventArgs.Empty);
             UpdateItemsList();
         }
 
         /// <summary>
-        /// Удаление выбраной карточки товара.
+        /// Удаление выбранной карточки товара.
         /// </summary>
         private void buttonItemsRemove_Click(object sender, EventArgs e)
         {
@@ -48,17 +54,19 @@ namespace ObjectOrientedPractics.View.Tabs
             if (item != null)
             {
                 _items.Remove(item);
+                ItemsChanged?.Invoke(this, EventArgs.Empty);
             }
 
             UpdateItemsList();
         }
 
         /// <summary>
-        /// Добвление случайного товара.
+        /// Добавление случайного товара.
         /// </summary>
         private void buttonItemsRandom_Click(object sender, EventArgs e)
         {
             _items.Add(ItemFactory.Randomize());
+            ItemsChanged?.Invoke(this, EventArgs.Empty);
             UpdateItemsList();
         }
 
@@ -122,8 +130,13 @@ namespace ObjectOrientedPractics.View.Tabs
             }
             else if (ValueValidator.AssertFloatOnSize(newCost, 100000, "bool"))
             {
-                _currentItem.Cost = newCost;
-                UpdateItemsList();
+                if (newCost != _currentItem.Cost)
+                {
+                    _currentItem.Cost = newCost;
+                    ItemsChanged?.Invoke(this, EventArgs.Empty);
+                    UpdateItemsList();
+                }
+
                 textBoxSelectedItemCost.BackColor = Color.White;
             }
             else
@@ -146,8 +159,13 @@ namespace ObjectOrientedPractics.View.Tabs
             }
             else if (ValueValidator.AssertStringOnLength(textBoxSelectedItemName.Text, 200, "bool"))
             {
-                _currentItem.Name = textBoxSelectedItemName.Text;
-                UpdateItemsList();
+                if (textBoxSelectedItemName.Text != _currentItem.Name)
+                {
+                    _currentItem.Name = textBoxSelectedItemName.Text;
+                    ItemsChanged?.Invoke(this, EventArgs.Empty);
+                    UpdateItemsList();
+                }
+
                 textBoxSelectedItemName.BackColor = Color.White;
             }
             else
@@ -170,8 +188,13 @@ namespace ObjectOrientedPractics.View.Tabs
             }
             else if (ValueValidator.AssertStringOnLength(textBoxSelectedItemDescription.Text, 1000, "bool"))
             {
-                _currentItem.Info = textBoxSelectedItemDescription.Text;
-                UpdateItemsList();
+                if (textBoxSelectedItemDescription.Text != _currentItem.Info)
+                {
+                    _currentItem.Info = textBoxSelectedItemDescription.Text;
+                    ItemsChanged?.Invoke(this, EventArgs.Empty);
+                    UpdateItemsList();
+                }
+
                 textBoxSelectedItemDescription.BackColor = Color.White;
             }
             else
@@ -194,7 +217,11 @@ namespace ObjectOrientedPractics.View.Tabs
             }
             else
             {
-                _currentItem.Category = (Category)comboBoxSelectedItemCategory.SelectedIndex;
+                if ((Category)comboBoxSelectedItemCategory.SelectedIndex != _currentItem.Category)
+                {
+                    _currentItem.Category = (Category)comboBoxSelectedItemCategory.SelectedIndex;
+                    ItemsChanged?.Invoke(this, EventArgs.Empty);
+                }
             }
         }
 

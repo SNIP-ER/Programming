@@ -4,6 +4,11 @@ namespace ObjectOrientedPractics.View.Tabs
 {
     public partial class CartsTab : UserControl
     {
+        /// <summary>
+        /// Возникает при создании заказа.
+        /// </summary>
+        public event EventHandler<EventArgs> OrderCreated;
+
         private BindingList<Item> _items = new BindingList<Item>();
         private BindingList<Customer> _customers = new BindingList<Customer>();
 
@@ -26,7 +31,7 @@ namespace ObjectOrientedPractics.View.Tabs
             {
                 _customers = value ?? new BindingList<Customer>();
                 comboBoxCustomer.DataSource = _customers;
-                // чтоюы сразу не выберался первый
+                // чтобы сразу не выберался первый
                 comboBoxCustomer.SelectedIndex = -1;
             }
         }
@@ -139,7 +144,7 @@ namespace ObjectOrientedPractics.View.Tabs
             Item selectedItem = listBoxItems.SelectedItem as Item;
             if (selectedItem == null)
             {
-                MessageBox.Show("Выбирите товар для добавления!", "Ошибка!",
+                MessageBox.Show("Выберите товар для добавления!", "Ошибка!",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -168,7 +173,7 @@ namespace ObjectOrientedPractics.View.Tabs
             int index = listBoxCarts.SelectedIndex;
             if (index == -1)
             {
-                MessageBox.Show("Выбирите товар в корзине!", "Ошибка!",
+                MessageBox.Show("Выберите товар в корзине!", "Ошибка!",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -184,7 +189,7 @@ namespace ObjectOrientedPractics.View.Tabs
         {
             if (CurrentCustomer == null)
             {
-                MessageBox.Show("Выбирите покупателя!", "Ошибка!",
+                MessageBox.Show("Выберите покупателя!", "Ошибка!",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -229,6 +234,7 @@ namespace ObjectOrientedPractics.View.Tabs
             CurrentCustomer.Cart.Items.Clear();
             UpdateCartListBox();
             UpdateDiscountsList();
+            OrderCreated?.Invoke(this, EventArgs.Empty);
         }
 
         /// <summary>
@@ -237,6 +243,15 @@ namespace ObjectOrientedPractics.View.Tabs
         private void checkedListBoxDiscounts_ItemCheck(object sender, ItemCheckEventArgs e)
         {
             BeginInvoke((MethodInvoker)UpdateDiscountAmount);
+        }
+
+        /// <summary>
+        /// Обновляет список товаров и корзину.
+        /// </summary>
+        public void RefreshData()
+        {
+            _items.ResetBindings();
+            UpdateCartListBox();
         }
     }
 }

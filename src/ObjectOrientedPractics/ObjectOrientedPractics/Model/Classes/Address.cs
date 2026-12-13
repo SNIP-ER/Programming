@@ -1,5 +1,10 @@
 ﻿public class Address : ICloneable, IEquatable<Address>
 {
+    /// <summary>
+    /// Возникает при изменении любого поля адреса.
+    /// </summary>
+    public event EventHandler<EventArgs> AddressChanged;
+
     private int _index;
     private string _country;
     private string _city;
@@ -15,9 +20,10 @@
         get { return _index; }
         set
         {
-            if (ValueValidator.AssertIntOnLength(value, 6, 6, "Index"))
+            if (ValueValidator.AssertIntOnLength(value, 6, 6, "Index") && _index != value)
             {
                 _index = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -30,9 +36,10 @@
         get { return _country; }
         set
         {
-            if (ValueValidator.AssertStringOnLength(value, 50, "Country"))
+            if (ValueValidator.AssertStringOnLength(value, 50, "Country") && _country != value)
             {
                 _country = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -45,9 +52,10 @@
         get { return _city; }
         set
         {
-            if (ValueValidator.AssertStringOnLength(value, 50, "City"))
+            if (ValueValidator.AssertStringOnLength(value, 50, "City") && _city != value)
             {
                 _city = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -60,9 +68,10 @@
         get { return _street; }
         set
         {
-            if (ValueValidator.AssertStringOnLength(value, 100, "Street"))
+            if (ValueValidator.AssertStringOnLength(value, 100, "Street") && _street != value)
             {
                 _street = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -75,9 +84,10 @@
         get { return _building; }
         set
         {
-            if (ValueValidator.AssertStringOnLength(value, 10, "Building"))
+            if (ValueValidator.AssertStringOnLength(value, 10, "Building") && _building != value)
             {
                 _building = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -90,9 +100,10 @@
         get { return _apartment; }
         set
         {
-            if (ValueValidator.AssertStringOnLength(value, 10, "Apartment"))
+            if (ValueValidator.AssertStringOnLength(value, 10, "Apartment") && _apartment != value)
             {
                 _apartment = value;
+                AddressChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }

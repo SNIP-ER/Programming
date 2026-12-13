@@ -1,7 +1,18 @@
-﻿using System.Diagnostics.Metrics;
-
-public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
+﻿public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
 {
+    /// <summary>
+    /// Возникает при изменении названия товара.
+    /// </summary>
+    public event EventHandler<EventArgs> NameChanged;
+    /// <summary>
+    /// Возникает при изменении стоимости товара.
+    /// </summary>
+    public event EventHandler<EventArgs> CostChanged;
+    /// <summary>
+    /// Возникает при изменении описания товара.
+    /// </summary>
+    public event EventHandler<EventArgs> InfoChanged;
+
     private static int _count;
     private readonly int _id;
     private string _name;
@@ -16,9 +27,10 @@ public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
         get { return _name; }
         set
         {
-            if (ValueValidator.AssertStringOnLength(value, 200, "Name"))
+            if (ValueValidator.AssertStringOnLength(value, 200, "Name") && _name != value)
             {
                 _name = value;
+                NameChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -31,9 +43,10 @@ public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
         get { return _info; }
         set
         {
-            if (ValueValidator.AssertStringOnLength(value, 1000, "Info"))
+            if (ValueValidator.AssertStringOnLength(value, 1000, "Info") && _info != value)
             {
                 _info = value;
+                InfoChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }
@@ -46,9 +59,10 @@ public class Item : ICloneable, IEquatable<Item>, IComparable<Item>
         get { return _cost; }
         set
         {
-            if (ValueValidator.AssertFloatOnSize(value, 100000, "Cost"))
+            if (ValueValidator.AssertFloatOnSize(value, 100000, "Cost") && _cost != value)
             {
                 _cost = value;
+                CostChanged?.Invoke(this, EventArgs.Empty);
             }
         }
     }

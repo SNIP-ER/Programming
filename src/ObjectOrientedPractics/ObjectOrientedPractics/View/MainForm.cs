@@ -1,5 +1,3 @@
-using ObjectOrientedPractics.View.Tabs;
-
 namespace ObjectOrientedPractics
 {
     public partial class MainForm : Form
@@ -9,6 +7,8 @@ namespace ObjectOrientedPractics
         public MainForm()
         {
             InitializeComponent();
+            itemsTab.ItemsChanged += ItemsTab_ItemsChanged;
+            cartsTab.OrderCreated += CartsTab_OrderCreated;
 
             itemsTab.Items = _store.Items;
             customersTab.Customers = _store.Customers;
@@ -19,12 +19,21 @@ namespace ObjectOrientedPractics
             ordersTab.Customers = _store.Customers;
         }
 
-        private void tabControl_SelectedIndexChanged(object sender, EventArgs e)
+        /// <summary>
+        /// Обновляет корзины и заказы при изменении товаров.
+        /// </summary>
+        private void ItemsTab_ItemsChanged(object sender, EventArgs e)
         {
-            if (tabControl.SelectedTab == tabPageOrders)
-            {
-                ordersTab.UpdateOrders();
-            }
+            cartsTab.RefreshData();
+            ordersTab.UpdateOrders();
+        }
+
+        /// <summary>
+        /// Обновляет список заказов при создании нового заказа.
+        /// </summary>
+        private void CartsTab_OrderCreated(object sender, EventArgs e)
+        {
+            ordersTab.UpdateOrders();
         }
     }
 }
